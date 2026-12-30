@@ -10,6 +10,7 @@ import attrs
 
 from .qwikswitch import (
     QS_CMD,
+    QS_TYPE,
     URL_DEVICES,
     URL_LISTEN,
     URL_SET,
@@ -73,7 +74,7 @@ class QSUsb:
                         _LOGGER.error("QSUSB returned %s [%s]", res.status, url)
                         return None
                     _LOGGER.debug("QSUSB response %s", res.status)
-                    return await res.json()
+                    return await res.json(content_type=None)
         except TimeoutError as exc:
             if exceptions:
                 raise exc
@@ -124,7 +125,7 @@ class QSUsb:
                     await asyncio.sleep(30)
                     continue
 
-                if isinstance(packet, dict) and QS_CMD in packet:
+                if isinstance(packet, dict) and (QS_CMD in packet or QS_TYPE in packet):
                     _LOGGER.debug("callback( %s )", packet)
                     try:
                         callback(packet)
