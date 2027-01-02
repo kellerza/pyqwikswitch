@@ -2,11 +2,13 @@
 
 import json
 from collections.abc import AsyncGenerator
+from functools import partial
 from pathlib import Path
 from typing import Any
+from unittest.mock import Mock, patch
 
 import pytest
-from aiohttp import ClientSession
+from aiohttp import ClientResponse, ClientSession
 from aioresponses import aioresponses
 
 from pyqwikswitch import QSDevices, QSUsb, qsusb_factory
@@ -15,7 +17,9 @@ from pyqwikswitch import QSDevices, QSUsb, qsusb_factory
 @pytest.fixture
 def mock_aioresponse():
     """Mock aioresponses."""
-    with aioresponses() as m:
+    # aioresponses does not pass the stream_writer required by aiohttp 3.14
+    response = partial(ClientResponse, stream_writer=Mock(output_size=0))
+    with patch("aioresponses.core.ClientResponse", response), aioresponses() as m:
         yield m
 
 
